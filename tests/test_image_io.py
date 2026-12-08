@@ -66,3 +66,13 @@ def test_load_image_unknown_mode_raises(low_range_16bit_tif):
 def test_minmax_normalise_constant_array_is_zero():
     out = minmax_normalise(np.full((5, 5), 7.0))
     assert np.all(out == 0.0)
+
+
+def test_load_image_lzw_tiff_falls_back_to_pillow(tmp_path):
+    """LIVECell TIFFs are LZW-compressed; they must load without `imagecodecs`."""
+    arr = (np.arange(64 * 64).reshape(64, 64) % 251).astype(np.uint8)
+    path = tmp_path / "lzw.tif"
+    Image.fromarray(arr).save(path, compression="tiff_lzw")
+    img = load_image(path)
+    assert img.shape == (64, 64)
+    assert img.max() == 1.0

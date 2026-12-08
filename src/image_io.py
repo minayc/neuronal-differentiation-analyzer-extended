@@ -28,10 +28,16 @@ BIT_DEPTH_MODES = ("full_16bit", "legacy_8bit")
 def _read_raw(path):
     """Read an image at its native bit depth as a 2-D float32 array."""
     suffix = path.suffix.lower()
+    arr = None
     if suffix in (".tif", ".tiff"):
         import tifffile
-        arr = tifffile.imread(str(path))
-    else:
+        try:
+            arr = tifffile.imread(str(path))
+        except ValueError:
+            # e.g. LZW-compressed TIFFs (LIVECell) when `imagecodecs` is not
+            # installed; Pillow decodes these natively.
+            arr = None
+    if arr is None:
         from PIL import Image
         with Image.open(str(path)) as img:
             arr = np.asarray(img)
