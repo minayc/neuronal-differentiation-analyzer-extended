@@ -34,6 +34,8 @@ def load_image(path):
     (constant) image returns all zeros so downstream steps never receive
     out-of-range values.
     """
+    if not Path(path).exists():
+        raise ValueError(f"Cannot load: {path}")
     img = Image.open(str(path))
     img_arr = np.asarray(img).astype(np.float32)
     if img_arr.ndim == 3:                       # RGB(A) -> grayscale
