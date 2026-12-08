@@ -1,0 +1,32 @@
+# Extended pipeline configuration (independent extension, Phase 1+)
+# The original configuration (config_CoND.yaml) and notebook are left unchanged.
+
+pipeline:
+  name: "neuronal-differentiation-analyzer-extended"
+  dataset: "funalab/CoND"
+
+paths:
+  time_course_dir: "data/CoND/time_course"
+  external_dir:    "data/external"              # third-party data downloaded by scripts (not in git)
+  comparison_dir:  "outputs/segmentation_comparison"
+  experiment_log:  "experiments/log.csv"
+
+# Image loading
+#   full_16bit  : read raw pixel values at native bit depth (default)
+#   legacy_8bit : reproduce the original notebook (cv2.IMREAD_GRAYSCALE, 16-bit -> 8-bit)
+io:
+  bit_depth: "full_16bit"
+
+# Preprocessing (one path for experiments and the app).
+# Defaults equal the original notebook's Module 1.
+preprocessing:
+  target_size: [200, 200]
+  clahe_clip_limit: 2.0
+  clahe_tile: 8
+  blur_kernel: 3
+
+# Fixed visual sample for CoND figures, chosen before looking at any result:
+# one time-course image per day, dish and image drawn at random with this seed.
+sample:
+  random_seed: 42
+  per_day: 1
