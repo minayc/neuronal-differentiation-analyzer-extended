@@ -30,3 +30,25 @@ preprocessing:
 sample:
   random_seed: 42
   per_day: 1
+
+# Segmentation (Phase 1). `method` stays on the original method until the
+# Phase 1 comparison has been run; parameters below are untuned defaults.
+#   watershed_legacy : original capstone segmentation, unchanged
+#   classical_v2     : texture foreground + soma/neurite split by morphological opening
+#   cellpose         : pretrained Cellpose (offline only, needs `cellpose<4` + PyTorch)
+segmentation:
+  method: "watershed_legacy"
+  classical_v2:
+    texture_window: 7
+    threshold_scale: 1.0
+    min_cell_area: 150
+    fill_holes_area: 300
+    soma_radius: 5
+    min_soma_area: 80
+    soma_min_distance: 12
+  cellpose:
+    model_type: "cyto"        # not trained on LIVECell; "cyto3" probably was
+    diameter: 30.0
+    soma_radius: 5
+    min_soma_area: 80
+    soma_min_distance: 12
