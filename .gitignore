@@ -30,3 +30,4 @@ outputs/features/
 
 # Dataset (downloaded separately — not version-controlled)
 data/
+outputs/segmentation_comparison/_partial_*.csv

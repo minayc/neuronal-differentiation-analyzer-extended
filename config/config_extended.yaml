@@ -52,3 +52,38 @@ segmentation:
     soma_radius: 5
     min_soma_area: 80
     soma_min_distance: 12
+
+# Phase 1d comparison protocol, fixed before any tuning or test run.
+#  1. scale  : LIVECell cells are smaller than CoND cells. Scale factor =
+#              median Cellpose-estimated cell diameter on CoND / on LIVECell
+#              (Cellpose 'cyto' size model; seeded image subsets).
+#  2. tune   : parameters chosen on a seeded subset of LIVECell train+val only,
+#              objective = mean of pixel Dice and instance F1 (IoU > 0.5).
+#  3. test   : every method run once on all LIVECell SH-SY5Y test images.
+#  4. cond   : side-by-side figures on the fixed CoND sample (sample_cond.csv).
+comparison:
+  seed: 42
+  scale_n_livecell: 40
+  scale_n_cond: 60
+  tune_n_images: 25
+  classical_grid:
+    texture_window: [5, 7, 11]
+    threshold_scale: [0.6, 0.8, 1.0, 1.2]
+    fill_holes_area: [300, 2000, 10000]
+    soma_radius: [4, 7]
+    soma_min_distance: [12, 20]
+  cellpose_diameter_factors: [0.75, 1.0, 1.25]
+  test_cellpose_models: ["cyto", "cyto3"]   # cyto3 probably saw LIVECell: reported with that caveat only
+
+  # Grid extension, decided after the first tuning round and BEFORE any test run:
+  # both tuned optima sat on the edge of the first grid (classical_v2: smallest
+  # texture_window and threshold_scale; Cellpose: smallest diameter factor).
+  # Still tuned on LIVECell train+val only; the best of both rounds is kept.
+  extension:
+    classical_grid:
+      texture_window: [3, 5]
+      threshold_scale: [0.4, 0.5, 0.6]
+      fill_holes_area: [300, 2000]
+      soma_radius: [4, 7]
+      soma_min_distance: [12, 20]
+    cellpose_diameter_factors: [0.5, 0.6]
